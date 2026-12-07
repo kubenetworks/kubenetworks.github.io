@@ -6,8 +6,8 @@ sidebar_position: 12
 
 Disconnect from the cluster, leave proxy resources, quit the daemon gRPC server and clean up dns/host.
 
-Before quitting kubevpn, it will restore the proxy resources to their origin and disconnect from the cluster. It will
-also clean up the dns/hosts settings.
+Before quitting, KubeVPN removes proxy attachments and sync resources, disconnects from the cluster, and cleans up DNS
+and hosts settings. This cleanup does not change or restart original workloads.
 
 # Examples
 
