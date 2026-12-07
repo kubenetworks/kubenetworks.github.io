@@ -18,16 +18,15 @@ On first use, KubeVPN will request privilege escalation (sudo on macOS/Linux, UA
 
 ## Cluster RBAC
 
-KubeVPN uses the Kubernetes RBAC (Role-Based Access Control) system. The required permissions are:
+KubeVPN uses Kubernetes RBAC with separate client and traffic-manager identities. The required permissions include:
 
-- Read/write ConfigMaps (for IPAM allocation and Envoy configuration)
-- Read/write Secrets (for TLS certificate management)
-- Read/write Deployments (for traffic manager deployment)
-- Read pods/namespaces/services (for discovery and injection)
-- Create pods (for sidecar injection)
-- Patch pods (for unpatching when leaving)
+- Read/write ConfigMaps for IPAM allocation, Envoy configuration, attachment state, and reset operations
+- Read/write Secrets for TLS certificate management
+- Create/update/delete Deployments and DaemonSets with the client kubeconfig when bootstrapping, upgrading, or uninstalling the traffic manager and node agent
+- Read pods, namespaces, Services, Endpoints, and target controllers for discovery, DNS configuration, local proxying, and attachment/sync resolution
+- Publish node-agent attachments and sync routes through the manager; create/delete sync clone controllers with the client kubeconfig when sync is requested
 
-The traffic manager runs with its own service account and limited permissions, not with cluster admin privileges unless explicitly configured.
+The traffic manager runs with its own ServiceAccount rather than automatically using the developer's credentials. A central install retains the wildcard proxy ClusterRole for cross-namespace target resolution and attachment publication; per-namespace installs use namespaced Roles. Treat the central wildcard grant as a broad trust boundary, not as cluster-admin equivalence or as permission to modify every resource.
 
 ## Network & DNS
 
@@ -35,24 +34,26 @@ The traffic manager runs with its own service account and limited permissions, n
 - **DNS Isolation**: Cluster DNS queries are routed through the cluster, while other DNS queries continue using the system resolver (except on Linux where `resolvectl` sets per-link DNS)
 - **Traffic Encryption**: All data-plane traffic between the client and cluster is encrypted via TLS with obfuscation enabled by default (see [Obfuscation](https://github.com/kubenetworks/kubevpn/blob/master/docs/54-traffic-obfuscation.md))
 
-## Sidecar Capabilities
+## Node-agent capabilities
 
-When injecting sidecars, KubeVPN uses a privileged security context with:
+KubeVPN runs one node agent per node through the `kubevpn-nodeagent` DaemonSet. Its pod and container security settings are exactly:
 
-- `NET_ADMIN`: For iptables rules when routing traffic through the proxy
-- `NET_RAW`: For ICMP/ping functionality
-- `privileged: true`: To write to `/proc/sys/net/ipv4/ip_forward` and related sysctls at startup
-- `RunAsUser: 0`, `RunAsGroup: 0`: Runs as root
+- `hostNetwork: false`: the agent uses its own Pod IP as the DNAT target
+- `hostPID: true`: the agent can access host process namespaces
+- `privileged: true`: the agent container runs privileged
+- The host `/proc` is mounted **read-only** at `/host/proc`
 
-This is required for the VPN sidecar to function properly. For shared clusters, consider the security implications carefully.
+The agent enters host network namespaces and manages host DNAT rules and local Envoy processes. `hostPID` and privileged mode therefore form a significant **node-level trust boundary** even though the host `/proc` mount is read-only and `hostNetwork` is disabled. Protect the manager namespace, review the agent image, and audit changes to this DaemonSet.
+
+The manager namespace must allow privileged pods through its admission and Pod Security policy. **No sidecar or Fargate fallback exists**: clusters that cannot admit this privileged DaemonSet cannot use the node-agent attachment path.
 
 ## Shared Cluster Best Practices
 
 When using KubeVPN on a shared cluster:
 
 1. **Use dedicated namespaces**: Create a specific namespace for KubeVPN (e.g., `kubevpn`) instead of using `default`
-2. **Limit permissions**: Use Kubernetes RBAC to restrict what KubeVPN can do in other namespaces
-3. **Audit activity**: Monitor pod creations/updates/deletions in the cluster
+2. **Limit permissions**: Use Kubernetes RBAC to restrict what KubeVPN can do in other namespaces; prefer per-namespace installs when a central wildcard grant is unnecessary
+3. **Audit activity**: Monitor pod, Deployment, DaemonSet, ConfigMap, and RBAC creations/updates/deletions in the cluster
 4. **Clean up properly**: Always use `kubevpn leave` and `kubevpn disconnect` instead of killing the process to ensure resources are cleaned up
 5. **Avoid production clusters**: Prefer staging or development clusters for daily development
 
@@ -61,9 +62,9 @@ When using KubeVPN on a shared cluster:
 KubeVPN is designed to:
 
 - Use your existing kubeconfig for cluster access
-- Clean up proxy/sync resources (pods, configmaps, secrets) when using `kubevpn leave`
+- Clean up proxy/sync resources, including attachment state and requested sync clones, through `kubevpn leave`, `kubevpn unsync`, and `kubevpn disconnect`
 - Clean up local network resources when using `kubevpn disconnect`
-- Not run persistent cluster-wide components except the traffic manager (which can be uninstalled with `kubevpn uninstall`)
+- Keep only the traffic manager and its namespaced, per-node `kubevpn-nodeagent` DaemonSet running after setup; `kubevpn uninstall` removes both
 - Use ephemeral TLS certificates that rotate automatically
 
 For DNS troubleshooting, see:
