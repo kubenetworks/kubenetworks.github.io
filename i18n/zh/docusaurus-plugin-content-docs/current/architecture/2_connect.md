@@ -66,7 +66,7 @@ KubeVPN 使用双进程架构，两个本地守护进程持有**不同的会话�
   对于 `proxy`/`leave`，它通过流量管理器的 gRPC API 发布期望附加与规则状态，由共享节点代理收敛主机拦截
   （见[代理模式](3_proxy.md)）。持有 `ConnectOptions`（即 `ControlSession`）。
 - **Root 守护进程**（root 权限，数据面）：管理 TUN 设备创建、TUN IP 分配、路由表操作、DNS 配置、端口转发
-  和 gVisor 网络栈。持有 `DataSession`。
+  以及连接到 TUN 设备的**本地 gVisor 栈**。该本地栈不同于流量管理器集群侧的每客户端 gVisor 栈。持有 `DataSession`。
 
 两个守护进程通过 Unix 套接字上的 gRPC 通信。本地用户/Root 双进程划分与集群侧单个流量管理器进程相互独立。
 

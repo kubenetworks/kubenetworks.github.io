@@ -10,7 +10,10 @@ When accessing cluster resources locally by domain name:
 
 - The client sends a DNS query through the TUN data plane to the traffic manager.
 - The server checks its response cache, then expands the original name with the configured search domains as needed.
-- Expanded names are queried concurrently against the upstream DNS servers, and the first answer wins.
+- Expanded names are queried concurrently against the upstream DNS servers, and the first response containing answer
+  records (the first positive answer) wins.
+- An `NXDOMAIN`/`NODATA` response does not cancel other expansions; a negative response is returned and cached only
+  after all branches finish without a positive answer.
 
 ## DNS Forward Server
 
@@ -33,9 +36,10 @@ For each query (e.g., `my-svc`):
    - `my-svc.svc.cluster.local.`
    - `my-svc.cluster.local.`
 4. **Fan-out resolution**: for each expanded name × each upstream DNS server, send queries concurrently. The first
-   successful response wins and the other in-flight branches are cancelled.
-5. **Cache update**: store the winning response for future lookups.
-6. **Response rewrite**: replace the expanded name with the original query name in answers before caching.
+   response containing answer records wins and cancels the other in-flight branches.
+5. **Response rewrite**: replace the expanded name with the original query name in the winning response.
+6. **Cache update**: cache the rewritten positive entry. If every branch finishes without a positive answer, return and
+   negatively cache an `NXDOMAIN`/`NODATA` response instead; empty negative responses never cancel other expansions.
 
 ## Client-Side DNS Setup
 

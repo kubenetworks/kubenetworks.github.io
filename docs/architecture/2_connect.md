@@ -71,8 +71,9 @@ types** (not one struct with a mode flag):
   node-agent reconciles host interception (see [Proxy mode](3_proxy.md)). Holds a `ConnectOptions`
   (a.k.a. `ControlSession`).
 - **Root Daemon** (root privileges, data plane): Manages TUN device creation, TUN IP
-  allocation, routing-table operations, DNS configuration, port forwarding, and the gVisor
-  network stack. Holds a `DataSession`.
+  allocation, routing-table operations, DNS configuration, port forwarding, and the **local gVisor
+  stack attached to the TUN device**. This local stack is distinct from the traffic manager's
+  cluster-side per-client gVisor stacks. Holds a `DataSession`.
 
 The two daemons communicate via gRPC over Unix sockets. This local user/root split is independent of the single
 cluster-side traffic-manager process.
