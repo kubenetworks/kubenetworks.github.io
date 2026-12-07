@@ -20,6 +20,7 @@ const locales = [
 const requiredPages = [
   { slug: 'commands/kubevpn_mcp', description: 'MCP command reference' },
   { slug: 'functions/ai_agents', description: 'AI coding agents guide' },
+  { slug: 'architecture/node_agent', description: 'Node-agent architecture' },
 ];
 
 let allPassed = true;
