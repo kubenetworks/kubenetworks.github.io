@@ -26,7 +26,7 @@ KubeVPN uses Kubernetes RBAC with separate client and traffic-manager identities
 - Read pods, namespaces, Services, Endpoints, and target controllers for discovery, DNS configuration, local proxying, and attachment/sync resolution
 - Publish node-agent attachments and sync routes through the manager; create/delete sync clone controllers with the client kubeconfig when sync is requested
 
-The traffic manager runs with its own ServiceAccount rather than automatically using the developer's credentials. A central install retains the wildcard proxy ClusterRole for cross-namespace target resolution and attachment publication; per-namespace installs use namespaced Roles. Treat the central wildcard grant as a broad trust boundary, not as cluster-admin equivalence or as permission to modify every resource.
+The traffic manager runs with its own ServiceAccount rather than automatically using the developer's credentials. A central install retains the wildcard proxy ClusterRole for cross-namespace target resolution and attachment publication; per-namespace installs use namespaced Roles. Treat the central wildcard grant as a broad trust boundary. It is not full cluster-admin, but it does authorize create/update/patch/delete across arbitrary resource types; those mutations are not normal proxy behavior.
 
 ## Network & DNS
 

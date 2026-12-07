@@ -26,7 +26,7 @@ KubeVPN 使用 Kubernetes RBAC，并区分客户端与 traffic-manager 身份。
 - 读取 Pod、Namespace、Service、Endpoints 和目标控制器，用于发现、DNS 配置、本地代理以及 attachment/sync 解析
 - 通过 manager 发布 node-agent attachment 和 sync 路由；请求 sync 时，使用客户端 kubeconfig 创建/删除 sync clone 控制器
 
-traffic manager 使用自己的 ServiceAccount，而不是自动使用开发者凭据。集中式安装保留通配的 proxy ClusterRole，用于跨命名空间目标解析和 attachment 发布；单命名空间安装使用命名空间级 Role。应将集中式通配授权视为较宽的信任边界，既不能将其等同于 cluster-admin，也不能理解为可以任意修改所有资源。
+traffic manager 使用自己的 ServiceAccount，而不是自动使用开发者凭据。集中式安装保留通配的 proxy ClusterRole，用于跨命名空间目标解析和 attachment 发布；单命名空间安装使用命名空间级 Role。应将集中式通配授权视为较宽的信任边界。它不等同于完整的 cluster-admin，但确实授予对任意资源类型执行 create/update/patch/delete 的权限；这些变更操作并非正常 proxy 行为。
 
 ## 网络与 DNS
 
