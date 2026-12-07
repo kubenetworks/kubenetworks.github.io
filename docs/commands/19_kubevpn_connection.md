@@ -2,7 +2,7 @@
 sidebar_position: 19
 ---
 
-# Kubevpn connection
+# KubeVPN connection
 
 Connection management commands. Alias: `conn`.
 

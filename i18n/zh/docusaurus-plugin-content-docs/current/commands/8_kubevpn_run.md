@@ -2,7 +2,7 @@
 sidebar_position: 8
 ---
 
-# kubevpn run
+# KubeVPN run
 
 在本地 Docker 容器中运行 Kubernetes 工作负载，具有相同的卷、环境变量和网络
 

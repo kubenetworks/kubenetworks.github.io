@@ -2,7 +2,7 @@
 sidebar_position: 4
 ---
 
-# Kubevpn proxy
+# KubeVPN proxy
 
 Proxy kubernetes workloads inbound traffic into local PC
 

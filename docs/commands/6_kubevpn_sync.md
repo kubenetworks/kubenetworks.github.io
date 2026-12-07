@@ -2,7 +2,7 @@
 sidebar_position: 6
 ---
 
-# Kubevpn sync
+# KubeVPN sync
 
 Sync local dir to cloned workloads which run in current namespace with same volume, env and network as target workloads
 

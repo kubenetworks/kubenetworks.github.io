@@ -2,7 +2,7 @@
 sidebar_position: 11
 ---
 
-# Kubevpn reset
+# KubeVPN reset
 
 Reset workloads to origin specification proxied by kubevpn
 

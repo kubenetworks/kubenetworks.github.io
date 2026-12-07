@@ -2,7 +2,7 @@
 sidebar_position: 8
 ---
 
-# Kubevpn run
+# KubeVPN run
 
 Run your kubernetes workloads in local Docker container with same volume, env, and network
 

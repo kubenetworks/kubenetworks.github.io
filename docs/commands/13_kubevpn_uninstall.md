@@ -2,7 +2,7 @@
 sidebar_position: 13
 ---
 
-# Kubevpn uninstall
+# KubeVPN uninstall
 
 Cleanup all resources created by kubevpn in a Kubernetes cluster
 

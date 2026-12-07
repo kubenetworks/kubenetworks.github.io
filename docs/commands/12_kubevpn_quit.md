@@ -2,7 +2,7 @@
 sidebar_position: 12
 ---
 
-# Kubevpn quit
+# KubeVPN quit
 
 Disconnect from the cluster, leave proxy resources, quit the daemon gRPC server and clean up dns/host.
 

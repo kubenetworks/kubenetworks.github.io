@@ -2,7 +2,7 @@
 sidebar_position: 17
 ---
 
-# kubevpn ssh
+# KubeVPN ssh
 
 SSH 连接到远程服务器。
 

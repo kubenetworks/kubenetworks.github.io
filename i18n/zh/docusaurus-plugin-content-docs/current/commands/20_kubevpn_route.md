@@ -2,7 +2,7 @@
 sidebar_position: 20
 ---
 
-# kubevpn route
+# KubeVPN route
 
 路由表管理。管理当前连接的 TUN 设备上的路由。
 

@@ -2,7 +2,7 @@
 sidebar_position: 16
 ---
 
-# kubevpn version
+# KubeVPN version
 
 打印客户端版本信息。
 
@@ -14,9 +14,9 @@ kubevpn version
 
 ```text
 KubeVPN: CLI
-    Version: v2.11.5
-    Daemon: v2.11.5
-    Image: ghcr.io/kubenetworks/kubevpn:v2.11.5
+    Version: v2.12.1
+    Daemon: v2.12.1
+    Image: ghcr.io/kubenetworks/kubevpn:v2.12.1
     Branch: master
     Git commit: ac918b5
     Built time: 2024-09-03 20:31:08

@@ -2,7 +2,7 @@
 sidebar_position: 9
 ---
 
-# kubevpn status
+# KubeVPN status
 
 显示连接状态和代理/同步资源列表
 
@@ -35,7 +35,7 @@ kubevpn status -o json
 kubevpn status -o yaml
 ```
 
-## 宽格式输出（包含 IP 列）
+## 宽格式输出（显示受管 SOCKS5 代理地址及出口/集群模式）
 
 ```shell
 kubevpn status -o wide
@@ -47,7 +47,7 @@ kubevpn status -o wide
 --alias='':
 别名，通过别名配置名查询连接状态
 
--f, --kubevpnconfig='~/.kubevpn/config.yaml':
+-f, --kubevpnconfig='':
 kubevpnconfig 文件路径
 
 -o, --output='table':

@@ -2,7 +2,7 @@
 sidebar_position: 13
 ---
 
-# kubevpn uninstall
+# KubeVPN uninstall
 
 清理在 Kubernetes 集群中由 kubevpn 创建的所有资源
 

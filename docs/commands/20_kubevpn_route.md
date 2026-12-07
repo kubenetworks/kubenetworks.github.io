@@ -2,7 +2,7 @@
 sidebar_position: 20
 ---
 
-# Kubevpn route
+# KubeVPN route
 
 Route table management. Manage routes on the current connection's tun device.
 

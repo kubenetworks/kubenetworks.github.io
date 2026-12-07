@@ -2,7 +2,7 @@
 sidebar_position: 11
 ---
 
-# kubevpn reset
+# KubeVPN reset
 
 重置工作负载为原来的规格
 

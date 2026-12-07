@@ -2,7 +2,7 @@
 sidebar_position: 3
 ---
 
-# kubevpn disconnect
+# KubeVPN disconnect
 
 断开与 Kubernetes 集群网络的连接
 

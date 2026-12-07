@@ -2,7 +2,7 @@
 sidebar_position: 3
 ---
 
-# Kubevpn disconnect
+# KubeVPN disconnect
 
 Disconnect from Kubernetes cluster network
 

@@ -2,7 +2,7 @@
 sidebar_position: 18
 ---
 
-# Kubevpn proxy-out
+# KubeVPN proxy-out
 
 Expose cluster workloads through a local outbound proxy.
 

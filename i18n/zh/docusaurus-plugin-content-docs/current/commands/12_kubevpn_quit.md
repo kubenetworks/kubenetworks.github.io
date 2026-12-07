@@ -2,7 +2,7 @@
 sidebar_position: 12
 ---
 
-# kubevpn quit
+# KubeVPN quit
 
 断开与集群的连接，退出守护进程 gRPC 服务器并清理 dns 和 hosts。
 

@@ -2,7 +2,7 @@
 sidebar_position: 6
 ---
 
-# kubevpn sync
+# KubeVPN sync
 
 将本地目录同步到克隆的工作负载目录，该工作负载在当前命名空间中运行，具有与目标工作负载相同的卷、环境变量和网络
 

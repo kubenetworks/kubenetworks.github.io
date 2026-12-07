@@ -2,7 +2,7 @@
 sidebar_position: 18
 ---
 
-# kubevpn proxy-out
+# KubeVPN proxy-out
 
 通过本地出站代理暴露集群工作负载。
 

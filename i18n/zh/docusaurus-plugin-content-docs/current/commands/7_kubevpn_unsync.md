@@ -2,16 +2,16 @@
 sidebar_position: 7
 ---
 
-# kubevpn unsync
+# KubeVPN unsync
 
-删除同步资源
+移除选定的同步会话
 
-这个命令被设计用来删除同步资源。在使用了 `kubevpn sync xxx` 命令后，它会在目标 k8s
-集群中创建一个名称格式为 `[resource_name]_sync_xxxxx` 的新资源，使用这个命令可以删除这些创建的资源。
+此命令移除由 `kubevpn sync` 创建的选定独立同步会话。源工作负载标识（例如 `deployment/authors`）或其克隆标识
+（例如 `deployment/authors-sync-108ce`）会选择同一个会话。仅移除选定的会话，未选定的会话保持活跃。
 
 # 示例
 
-## 将代理资源恢复到原始状态
+## 移除选定的同步会话
 
 ```shell
 kubevpn unsync deployment/authors-sync-108ce

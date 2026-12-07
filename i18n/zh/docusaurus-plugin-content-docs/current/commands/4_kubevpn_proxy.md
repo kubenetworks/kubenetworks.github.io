@@ -2,7 +2,7 @@
 sidebar_position: 4
 ---
 
-# kubevpn proxy
+# KubeVPN proxy
 
 将 Kubernetes 工作负载的入站流量代理到本地 PC
 

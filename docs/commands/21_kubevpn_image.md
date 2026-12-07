@@ -2,7 +2,7 @@
 sidebar_position: 21
 ---
 
-# Kubevpn image
+# KubeVPN image
 
 Image management commands.
 
@@ -27,7 +27,7 @@ kubevpn image copy ghcr.io/kubenetworks/kubevpn:latest registry.example.org/kube
 ### Re-tag an image
 
 ```shell
-kubevpn image copy ghcr.io/kubenetworks/kubevpn:latest ghcr.io/kubenetworks/kubevpn:v2.11.5
+kubevpn image copy ghcr.io/kubenetworks/kubevpn:latest ghcr.io/kubenetworks/kubevpn:v2.12.1
 ```
 
 ### Copy with inline registry credentials (TLS auto-detected)

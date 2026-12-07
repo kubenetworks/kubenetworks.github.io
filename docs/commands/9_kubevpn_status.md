@@ -2,7 +2,7 @@
 sidebar_position: 9
 ---
 
-# Kubevpn status
+# KubeVPN status
 
 Show connect status and list proxy/sync resource
 
@@ -36,7 +36,7 @@ kubevpn status -o json
 kubevpn status -o yaml
 ```
 
-## Query status with wide output (includes IP column)
+## Query status with wide output (shows the managed SOCKS5 proxy address and egress/cluster mode)
 
 ```shell
 kubevpn status -o wide
@@ -48,7 +48,7 @@ kubevpn status -o wide
 --alias='':
 Alias name, query connect status by alias config name
 
--f, --kubevpnconfig='~/.kubevpn/config.yaml':
+-f, --kubevpnconfig='':
 Path to the kubevpnconfig file to use for CLI requests.
 
 -o, --output='table':

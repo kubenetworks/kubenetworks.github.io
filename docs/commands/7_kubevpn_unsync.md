@@ -2,17 +2,17 @@
 sidebar_position: 7
 ---
 
-# Kubevpn unsync
+# KubeVPN unsync
 
-Remove sync resource
+Remove the selected sync session
 
-This command is designed to remove sync resources. After using the `kubevpn sync xxx` command, it will generate and
-create a new resource in the target k8s cluster with the format `[resource_name]_sync_xxx`. Use this command to remove
-these created resources.
+This command removes the selected independent sync session created by `kubevpn sync`. Either the source workload identity
+(for example, `deployment/authors`) or its clone identity (for example, `deployment/authors-sync-108ce`) selects the same
+session. Only selected sessions are removed; unselected sessions remain active.
 
 # Examples
 
-## Restore proxy resources to origin spec
+## Remove the selected sync session
 
 ```shell
 kubevpn unsync deployment/authors-sync-108ce

@@ -2,7 +2,7 @@
 sidebar_position: 19
 ---
 
-# kubevpn connection
+# KubeVPN connection
 
 连接管理命令。别名：`conn`。
 

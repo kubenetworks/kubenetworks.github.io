@@ -2,7 +2,7 @@
 sidebar_position: 21
 ---
 
-# kubevpn image
+# KubeVPN image
 
 镜像管理命令。
 
@@ -25,7 +25,7 @@ kubevpn image copy ghcr.io/kubenetworks/kubevpn:latest registry.example.org/kube
 ### 重新标记镜像
 
 ```shell
-kubevpn image copy ghcr.io/kubenetworks/kubevpn:latest ghcr.io/kubenetworks/kubevpn:v2.11.5
+kubevpn image copy ghcr.io/kubenetworks/kubevpn:latest ghcr.io/kubenetworks/kubevpn:v2.12.1
 ```
 
 ### 使用内联凭据复制（TLS 自动检测）
