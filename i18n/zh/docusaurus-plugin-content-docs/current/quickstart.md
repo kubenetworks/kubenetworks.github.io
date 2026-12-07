@@ -14,6 +14,7 @@ Docker 将远程容器运行在本地。
 - 具有适当权限的 Kubeconfig
 - Docker（用于 `kubevpn run` 模式，可选）
 - 管理员/root 权限（用于创建 TUN 设备）
+- manager 命名空间必须允许特权 node-agent DaemonSet，以便附加 proxy/run/sync 目标
 
 在开始之前，请查看[安全](./operations/security.md)文档。
 
@@ -187,6 +188,22 @@ curl http://productpage:9080
 ```
 http://productpage:9080
 ```
+
+## 按请求头拦截流量
+
+代理演示工作负载，仅将携带 `user: dev` 请求头的请求路由到本地进程：
+
+```shell
+kubevpn proxy deployment/productpage -n kubevpn-demo --headers user=dev
+```
+
+KubeVPN 使用节点边界代理，不会修改或重启 `productpage` Deployment。先让本地进程监听工作负载已声明的端口，然后发送携带匹配请求头的请求：
+
+```shell
+curl -H 'user: dev' http://productpage:9080
+```
+
+有关架构和权限要求，请参阅[节点边界流量代理](./architecture/12_node_agent.md)。
 
 ## 清理
 

@@ -15,6 +15,7 @@ totally.
 - Kubeconfig with appropriate permissions
 - Docker (for `kubevpn run` mode, optional)
 - Administrator/root privileges (for TUN device creation)
+- The manager namespace must permit the privileged node-agent DaemonSet for proxy/run/sync attachment
 
 Before starting, please review the [Security](./operations/security.md) documentation.
 
@@ -188,6 +189,22 @@ Or open it in your browser:
 ```
 http://productpage:9080
 ```
+
+## Intercept Traffic with a Header
+
+Proxy the demo workload and route only requests carrying `user: dev` to your local process:
+
+```shell
+kubevpn proxy deployment/productpage -n kubevpn-demo --headers user=dev
+```
+
+KubeVPN uses the node-boundary agent and does not modify or restart the `productpage` Deployment. Start your local process on the workload's declared port, then send a matching request:
+
+```shell
+curl -H 'user: dev' http://productpage:9080
+```
+
+See [Node-boundary traffic agent](./architecture/12_node_agent.md) for the architecture and privilege requirements.
 
 ## Cleanup
 

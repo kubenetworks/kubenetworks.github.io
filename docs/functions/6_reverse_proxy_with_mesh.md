@@ -4,18 +4,12 @@ sidebar_position: 6
 
 # Reverse proxy with mesh
 
-Support HTTP, gRPC, Thrift and WebSocket etc. with specific header `"foo: bar"` will route to your local machine
+Support HTTP, gRPC, Thrift and WebSocket etc. with specific header `"foo: bar"` will route to your local machine.
+
+Attachment uses the node-boundary DaemonSet, node-agent direct listeners, and host DNAT, leaving the original workload unchanged. Without `--headers`, all declared container ports are intercepted. With `--headers`, only matching traffic goes local and unmatched traffic returns to the original pod. See [Node-boundary traffic agent](../architecture/12_node_agent.md).
 
 ```shell
-➜  ~ kubevpn proxy deployment/productpage --headers foo=bar
-Connected to cluster
-Injecting inbound sidecar for deployment/productpage
-Checking rollout status for deployment/productpage
-Waiting for deployment "productpage" rollout to finish: 1 old replicas are pending termination...
-Waiting for deployment "productpage" rollout to finish: 1 old replicas are pending termination...
-Rollout successfully for deployment/productpage
-Now you can access resources in the kubernetes cluster !
-➜  ~
+kubevpn proxy deployment/productpage --headers foo=bar
 ```
 
 first access without header "foo: bar", it will access existing pod on kubernetes cluster.

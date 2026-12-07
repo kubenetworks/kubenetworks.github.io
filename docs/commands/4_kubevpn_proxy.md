@@ -12,6 +12,8 @@ traffic which has special header to local PC, support protocol HTTP, gRPC, Thrif
 also connected to cluster network automatically. so just startup your app in local PC and waiting for inbound traffic,
 make debug more easier.
 
+Attachment uses the node-boundary DaemonSet, node-agent direct listeners, and host DNAT, leaving the original workload unchanged. Without `--headers`, KubeVPN intercepts every declared container port (or Service port for an explicit Service target). With `--headers`, only matching traffic goes local; unmatched traffic returns to the original pod or Service. See [Node-boundary traffic agent](../architecture/12_node_agent.md).
+
 # Examples
 
 ## Reverse proxy

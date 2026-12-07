@@ -10,6 +10,8 @@ sidebar_position: 4
 PC，即使流量协议是第4层（传输层）。使用服务网格时，它将代理具有特殊 HTTP header 的流量到本地 PC，支持 HTTP、gRPC、Thrift、WebSocket
 等协议。代理资源后，它还会自动连接到集群网络。因此，只需在本地 PC 启动您的应用程序并等待入站流量，使调试更加简单。
 
+附加使用节点边界 DaemonSet、node-agent 直连监听器和主机 DNAT，原工作负载保持不变。不带 `--headers` 时，KubeVPN 会拦截每个已声明的容器端口（显式代理 Service 时则为 Service 端口）；带 `--headers` 时，只有匹配的流量进入本地，不匹配的流量返回原 Pod 或 Service。请参阅[节点边界流量代理](../architecture/12_node_agent.md)。
+
 # 示例
 
 ## 反向代理

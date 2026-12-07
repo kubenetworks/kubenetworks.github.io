@@ -16,12 +16,7 @@ support OSI model layers 3 and above, protocols like:
 - ...
 
 :::note
-Full protocol coverage (including UDP and ICMP) applies to the VPN data path — `kubevpn
-connect` and proxying a non-Service workload (e.g. `kubevpn proxy deployment/xxx`), which uses
-a TUN device.
+Full protocol coverage (including UDP and ICMP) applies to the VPN data path — `kubevpn connect` and proxying a non-Service workload (e.g. `kubevpn proxy deployment/xxx`), which uses a TUN device.
 
-**Fargate / Service mode** (`kubevpn proxy service/xxx`, used when the target is a K8s
-Service or on Fargate where a TUN device / `NET_ADMIN` is unavailable) routes through
-envoy + an SSH reverse tunnel and is **TCP-only** — UDP and ICMP are not supported on that
-path.
+Explicit Service proxying (`kubevpn proxy service/xxx`) uses the same node-boundary DaemonSet, node-agent direct listeners, and host DNAT, leaving the Service and backend workloads unchanged. It intercepts declared TCP and UDP Service ports; ICMP is not a Service-port protocol. Without `--headers`, all declared ports are intercepted. With `--headers`, only matching traffic goes local and unmatched traffic returns to the original pod or Service ClusterIP/ServicePort. There is no Fargate or restricted-cluster sidecar fallback. See [Node-boundary traffic agent](../architecture/12_node_agent.md).
 :::
