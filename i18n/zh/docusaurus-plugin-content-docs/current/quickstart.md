@@ -224,9 +224,9 @@ kubevpn disconnect --all
 kubevpn uninstall -n kubevpn-demo
 ```
 
-如果通过 Helm 在 `kubevpn` 命名空间安装了可选的集中式管理器和节点代理，请改为移除该安装：
+如果通过 Helm 在 `kubevpn` 命名空间安装了可选的集中式管理器和节点代理，请改为移除该安装及其 Helm release 元数据：
 ```shell
-kubevpn uninstall -n kubevpn
+helm uninstall kubevpn --namespace kubevpn
 ```
 
 :::warning

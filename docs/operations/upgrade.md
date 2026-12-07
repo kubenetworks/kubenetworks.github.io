@@ -28,9 +28,11 @@ If the install directory is not writable, it will request privilege escalation b
 KubeVPN uses a version negotiation protocol at connect time:
 
 - **Newer client + Older manager**: A client with a newer MAJOR/MINOR version automatically upgrades the traffic manager in the cluster
-- **Older client + Newer manager**: A client with an older MAJOR/MINOR version fails the version-compatibility check before any manager upgrade or mutation. It does not downgrade the traffic manager
+- **Older client + Existing ready newer manager**: When `Ensure` reuses the ready manager, `UpgradeDeploy` rejects the older MAJOR/MINOR client and does not itself downgrade that manager
 
-Keep client and traffic manager versions aligned, especially when multiple clients share a cluster. Only a compatible newer client triggers a manager upgrade; an incompatible older client cannot change it.
+`CreateOutboundPod`/`Ensure` runs before `UpgradeDeploy`. If an existing newer manager is not ready and `Ensure` recreates it, the recreated manager uses the connecting client's image, which can therefore be older. A version-compatibility rejection when reusing a ready manager does not make every connection attempt mutation-free.
+
+Keep client and traffic manager versions aligned, especially when multiple clients share a cluster.
 
 ## Attachment Compatibility
 
@@ -81,7 +83,7 @@ If you encounter issues after upgrading:
 
 2. If the issue persists, download the previous version from [GitHub Releases](https://github.com/kubenetworks/kubevpn/releases) and install it manually.
 
-3. KubeVPN does not provide automatic traffic-manager downgrade or rollback. Do not connect an older client to attempt a rollback: an older MAJOR/MINOR client fails version compatibility without changing the manager. Restoring an earlier manager requires a deliberate, administrator-controlled restoration through the cluster's established deployment and backup process.
+3. KubeVPN does not provide automatic traffic-manager downgrade or rollback. Do not connect an older client as a rollback procedure: before `UpgradeDeploy` performs its compatibility check, `Ensure` can recreate an unready manager with the older client's image. Restoring an earlier manager requires a deliberate, administrator-controlled restoration through the cluster's established deployment and backup process.
 
 ## Troubleshooting
 

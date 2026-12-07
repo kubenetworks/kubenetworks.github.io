@@ -49,4 +49,4 @@ Use `kubevpn status --output json` for connection state and `kubevpn version` fo
 
 ## Privilege-elevation handoff
 
-The first TUN operation can start the privileged daemon and prompt for sudo or administrator approval. If unattended execution cannot complete the prompt, ask the user to run the **original KubeVPN operation** interactively and complete its elevation prompt. Once that operation returns and, for a connection, the session is established, the agent can retry the original operation once. Do not start a long-running daemon command just to hand off elevation.
+The first TUN operation can start the privileged daemon and prompt for sudo or administrator approval. If unattended execution cannot complete the prompt, ask the user to run the **original KubeVPN operation** interactively and complete its elevation prompt. Only if that interactive attempt did not complete the operation—or, for a connection, did not establish the session—may the agent retry the original operation once. If the connection succeeded, the agent must reuse the established session rather than reconnecting. Do not start a long-running daemon command just to hand off elevation.

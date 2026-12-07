@@ -225,9 +225,9 @@ Before deleting the demo resources, optionally remove the KubeVPN manager instal
 kubevpn uninstall -n kubevpn-demo
 ```
 
-If you installed the optional central manager and node-agent with Helm in the `kubevpn` namespace, remove that installation instead:
+If you installed the optional central manager and node-agent with Helm in the `kubevpn` namespace, remove that installation and its Helm release metadata instead:
 ```shell
-kubevpn uninstall -n kubevpn
+helm uninstall kubevpn --namespace kubevpn
 ```
 
 :::warning
