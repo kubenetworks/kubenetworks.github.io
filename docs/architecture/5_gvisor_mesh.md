@@ -16,50 +16,30 @@ When the `authors` service in the cluster receives traffic:
 - Traffic with `user: B` in the `HTTP header` will hit `User B`'s local computer.
 - Unmatched traffic in the `HTTP header` will hit the original `authors` service in the cluster.
 
-The principle is to use `envoy` as the data plane and implement a control plane for `envoy`.
-As with the default mesh mode, injection runs **server-side** in the traffic manager (the
-client only sends the intent over gRPC).
+The principle is to use Envoy as the data plane and the traffic manager as its xDS control plane. As with workload mesh,
+the client publishes desired state and interception runs on the shared
+[node-boundary traffic agent](12_node_agent.md).
 
-## gVisor mode ( not need `Privileged: true` or cap `NET_ADMIN` )
+## gVisor forwarding and explicit Service attachment
 
-gVisor mode modify `k8s service` `targetPort` to envoy listener port. eg:
+For an explicit Service target such as `service/authors`, the manager publishes the Service identity and a direct
+listener assignment for its original ClusterIP/ServicePort—for example, `172.21.5.157:9080`. On each affected node, the
+agent installs an exact host `PREROUTING` DNAT rule to that direct Envoy listener.
 
-```yaml
-apiVersion: v1
-kind: Service
-metadata:
-  labels:
-    app: authors
-    service: authors
-  name: authors
-  namespace: default
-spec:
-  clusterIP: 172.21.5.157
-  clusterIPs:
-    - 172.21.5.157
-  ports:
-    - name: http
-      port: 9080
-      protocol: TCP
-      targetPort: 64071
-  selector:
-    app: authors
-  sessionAffinity: None
-  type: ClusterIP
-```
+Envoy sends matching-header traffic to the selected user's TUN IP. Unmatched traffic returns explicitly to the same
+Service ClusterIP/ServicePort, so kube-proxy/IPVS still performs normal Service routing. The Service's `targetPort`,
+selector, and endpoints are not rewritten.
 
-so works on `k8s service` level, needs to access via `service`. if `Pod` registry their `IP` to registration center and
-access via `registration center`, this mode will not work.
-
-example:
+This path applies to clients accessing the Service ClusterIP or name. Direct pod-IP interception uses the workload
+attachment described in [Proxy with service mesh](4_mesh.md).
 
 ```shell
 kubevpn proxy service/authors --headers user=A
 ```
 
-We can use this mode on AWS Fargate node,
-because [Fargate node](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-security-considerations.html)
-does not support `Privileged: true` and cap `NET_ADMIN`.
+The traffic manager's gVisor userspace packet-forwarding path is unprivileged, but that does **not** remove the
+node-agent's privileged host-interception requirement. There is no Fargate or workload-sidecar fallback for clusters
+that cannot run the privileged node-agent DaemonSet.
 
 ![gvisor-mesh.svg](img/gvisor-mesh.svg)
 

@@ -37,26 +37,38 @@ KubeVPN 在本地和 Kubernetes 集群之间创建一个双向网络隧道。所
 └────────────────────────────────────────────────────────────────────────┘
 ```
 
+该 Pod 中的**单个流量管理器进程**负责所有集群侧协调工作：
+
+- VPN 端点和每客户端 gVisor 数据面；
+- xDS 控制面和 DHCP 地址分配；
+- 内置 DNS 服务器；
+- 聚合组件健康状态与生命周期监督；
+- 向客户端流式推送的路由和 Service 发现；以及
+- 期望附加状态发布和按节点派生的 xDS 配置。
+
+对于 proxy、run、sync 和显式 Service 目标，管理器为[节点边界流量代理](12_node_agent.md)发布期望状态，不会修改源工作负载，
+也不会触发源工作负载滚动更新。
+
 ## 关键特性
 
-- 使用 `gVisor` 用户态网络栈访问 k8s `service-cidr` 和 `pod-cidr` 网络
-- 无需 `Privileged: true`
-- 无需 cap `NET_ADMIN`
+- 使用 `gVisor` 用户态网络栈访问 Kubernetes `service-cidr` 和 `pod-cidr` 网络
+- 流量管理器的数据包转发进程不需要 `Privileged: true` 或 `NET_ADMIN` 能力
+- 节点代理拦截另有特权 DaemonSet 要求（见[节点边界流量代理](12_node_agent.md)）
 - 支持同时连接多个集群
 - 完整的 Kubernetes 服务名 DNS 解析
 - 支持 SOCKS5 代理模式（`--socks`），适用于嵌套 VPN 场景
 
 ## 双守护进程架构
 
-KubeVPN 使用双进程架构，两个守护进程持有**不同的会话类型**（而非同一结构体用标志位区分）：
+KubeVPN 使用双进程架构，两个本地守护进程持有**不同的会话类型**（而非同一结构体用标志位区分）：
 
 - **用户守护进程**（非特权，控制面）：处理 SSH 跳转、流量管理器创建/升级、文件同步、健康检查和连接状态持久化。
-  它本身不注入 sidecar——`proxy`/`leave` 时通过 gRPC 把意图下发给流量管理器，由其在服务端完成注入
+  对于 `proxy`/`leave`，它通过流量管理器的 gRPC API 发布期望附加与规则状态，由共享节点代理收敛主机拦截
   （见[代理模式](3_proxy.md)）。持有 `ConnectOptions`（即 `ControlSession`）。
 - **Root 守护进程**（root 权限，数据面）：管理 TUN 设备创建、TUN IP 分配、路由表操作、DNS 配置、端口转发
   和 gVisor 网络栈。持有 `DataSession`。
 
-两个守护进程通过 Unix 套接字上的 gRPC 通信。
+两个守护进程通过 Unix 套接字上的 gRPC 通信。本地用户/Root 双进程划分与集群侧单个流量管理器进程相互独立。
 
 ### 服务端路由与服务发现
 

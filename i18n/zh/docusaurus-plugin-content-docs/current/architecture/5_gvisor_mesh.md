@@ -16,48 +16,27 @@ sidebar_position: 5
 - `HTTP header` 中带有 `user: B` 的流量会击中 `用户 B` 的本地电脑
 - `HTTP header` 中不匹配的流量会击中集群中原始的 `authors` 服务
 
-原理是使用了 `envoy` 做了数据面，然后实现了一个 `envoy` 的控制面。与默认 mesh 模式一样，注入在**服务端**
-（流量管理器内）执行，客户端只通过 gRPC 下发意图。
+其原理是使用 Envoy 作为数据面、流量管理器作为 xDS 控制面。与工作负载 mesh 一样，客户端发布期望状态，
+拦截在共享[节点边界流量代理](12_node_agent.md)上执行。
 
-## gVisor 模式 ( 不需要 `Privileged: true` 和 `NET_ADMIN` )
+## gVisor 转发与显式 Service 附加
 
-gVisor 模式修改了 `k8s service` 的 `targetPort` 为 `envoy` 的监听端口，例如：
+对于 `service/authors` 这样的显式 Service 目标，管理器发布 Service 身份以及其原始 ClusterIP/ServicePort
+（例如 `172.21.5.157:9080`）的直接监听器分配。在每个相关节点上，节点代理安装精确的主机 `PREROUTING` DNAT 规则，
+将流量导向该直接 Envoy 监听器。
 
-```yaml
-apiVersion: v1
-kind: Service
-metadata:
-  labels:
-    app: authors
-    service: authors
-  name: authors
-  namespace: default
-spec:
-  clusterIP: 172.21.5.157
-  clusterIPs:
-    - 172.21.5.157
-  ports:
-    - name: http
-      port: 9080
-      protocol: TCP
-      targetPort: 64071
-  selector:
-    app: authors
-  sessionAffinity: None
-  type: ClusterIP
-```
+Envoy 把匹配 header 的流量发送到所选用户的 TUN IP。不匹配的流量显式返回同一个 Service ClusterIP/ServicePort，
+因此 kube-proxy/IPVS 仍执行正常的 Service 路由。Service 的 `targetPort`、选择器和端点都不会被改写。
 
-因此 gvisor 模式工作在`k8s service`服务级别，需要通过 `service name` 来访问。
-
-例如:
+此路径适用于通过 Service ClusterIP 或名称访问的客户端。直接 Pod IP 拦截使用[使用服务网格进行代理](4_mesh.md)中描述的
+工作负载附加方式。
 
 ```shell
 kubevpn proxy service/authors --headers user=A
 ```
 
-我们可以在 `AWS Fargate` 上使用 `gvisor`
-模式，因为 [Fargate 节点](https://docs.aws.amazon.com/zh_cn/AmazonECS/latest/developerguide/fargate-security-considerations.html)
-不支持 `Privileged: true` 特权模式和特性 `NET_ADMIN`。
+流量管理器的 gVisor 用户态数据包转发路径是非特权的，但这**不会**消除节点代理对特权主机拦截的要求。
+无法运行特权节点代理 DaemonSet 的集群没有 Fargate 或工作负载 sidecar 回退路径。
 
 ![gvisor-mesh.svg](img/gvisor-mesh.svg)
 
