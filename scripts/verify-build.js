@@ -17,6 +17,11 @@ const locales = [
   { prefix: '/zh', name: 'Chinese' },
 ];
 
+const requiredPages = [
+  { slug: 'commands/kubevpn_mcp', description: 'MCP command reference' },
+  { slug: 'functions/ai_agents', description: 'AI coding agents guide' },
+];
+
 let allPassed = true;
 
 function checkExists(filePath, description) {
@@ -63,6 +68,13 @@ locales.forEach(({ prefix, name }) => {
   faqMappings.forEach(({ slug }) => {
     const docPath = path.join(buildDir, prefix, 'docs', 'faq', slug, 'index.html');
     checkExists(docPath, `${name} FAQ page /docs/faq/${slug}`);
+  });
+});
+
+locales.forEach(({ prefix, name }) => {
+  requiredPages.forEach(({ slug, description }) => {
+    const docPath = path.join(buildDir, prefix, 'docs', slug, 'index.html');
+    checkExists(docPath, `${name} ${description} /docs/${slug}`);
   });
 });
 
