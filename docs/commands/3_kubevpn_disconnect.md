@@ -12,6 +12,8 @@ to disconnect from a specific cluster.
 - Before disconnecting, it will leave the proxy resource and sync resource if the resource depends on this cluster.
 - After disconnecting, it will also clean up the DNS and hosts.
 
+Disconnect removes dependent proxy and sync resources before removing the connection data plane. If only part of cleanup succeeds, successfully removed resources stay removed and failed resources remain available for retry. Fix the reported error and repeat `kubevpn disconnect [CONNECTION_ID]`; ordinary disconnect does not uninstall the shared traffic manager.
+
 # Examples
 
 ## Disconnect from a specific connection ID

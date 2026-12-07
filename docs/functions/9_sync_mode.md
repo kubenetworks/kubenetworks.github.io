@@ -4,62 +4,17 @@ sidebar_position: 9
 
 # Sync mode
 
-Run deployment in same cluster, and cooperate with the service mesh to intercept the traffic
-with the specified header or all the traffic to the sync deployment.
+Create a clone of a workload in the same cluster, synchronize a local directory to it with Syncthing, and route matching traffic to the clone through node-agent attachment.
 
 ```shell
-➜  ~ kubevpn sync deployment/authors -c authors --headers foo=bar --sync ~/GolandProjects/bookinfo-authors:/app/code
-Starting connect
-Detected cluster CIDRs: 172.29.0.0/16, 172.21.0.0/16 (cached)
-Using traffic manager in namespace "default"
-Forwarded ports (TCP/UDP/xDS)
-Forwarding from 127.0.0.1:51744 -> 10801
-Forwarding from [::1]:51744 -> 10801
-Forwarding from 127.0.0.1:51745 -> 10802
-Forwarding from [::1]:51745 -> 10802
-Forwarding from 127.0.0.1:51746 -> 9002
-Forwarding from [::1]:51746 -> 9002
-Created TUN device "utun4"
-Handling connection for 51744
-Added 2 pod/service CIDR routes
-Configuring DNS
-Configured DNS
-Sync workloads...
-Sync workload deployment/authors
-Defaulted container "authors" out of: nginx, authors
-Create sync resource Deployment.apps/authors-sync-108ce in target cluster
-Wait for sync resource Deployment.apps/authors-sync-108ce to be ready
-
-Pod authors-sync-108ce-6fc847b4c9-zjxlm is Pending...
-Container Reason Message
-
-Pod authors-sync-108ce-6fc847b4c9-zjxlm is Pending...
-Type Reason Message
-
-Pod authors-sync-108ce-6fc847b4c9-zjxlm is Pending...
-Container Reason            Message
-authors   ContainerCreating
-nginx     ContainerCreating
-syncthing ContainerCreating
-vpn       ContainerCreating
-
-Pod authors-sync-108ce-6fc847b4c9-zjxlm is Running...
-Container Reason           Message
-authors   ContainerRunning
-nginx     ContainerRunning
-syncthing ContainerRunning
-vpn       ContainerRunning
-
-Checking rollout status for deployment/authors
-Waiting for deployment "authors" rollout to finish: 1 old replicas are pending termination...
-Waiting for deployment "authors" rollout to finish: 1 old replicas are pending termination...
-Rollout successfully for deployment/authors
-Access the syncthing GUI via the following URL: http://127.0.0.1:51766
-Now you can access resources in the kubernetes cluster !%
-➜  ~
+kubevpn sync deployment/authors -c authors --headers foo=bar --sync ~/code:/app/code
 ```
 
-Use `kubevpn status` to display status
+The source workload is never patched or restarted. Only the clone is modified and receives the Syncthing helper and shared volume. Matching traffic is routed from the original workload through the node-agent to the newest Ready clone PodIP, while unmatched traffic returns to the source.
+
+Each source workload has an independent sync session. `kubevpn unsync` accepts either its source or clone identity and removes only that session. Route removal precedes clone deletion. If route removal fails, the clone is preserved for retry; repeat `kubevpn unsync` with the same identity to retry failed cleanup.
+
+Use `kubevpn status` to display status.
 
 ```shell
 ➜  ~ kubevpn status
@@ -74,11 +29,10 @@ CURRENT   CONNECTION ID   CLUSTER                 KUBECONFIG                    
 ➜  ~
 ```
 
-You can use browser to open `SyncthingGUI` address `http://127.0.0.1:51766`
+You can use a browser to open the `SyncthingGUI` address `http://127.0.0.1:51766`.
 
 ![syncthing](img/syncthing.png)
 
-- After synchronize process finished, all local code synced to k8s `deployment/authors-sync-108ce`
-- You can start up application in this pod manually
-- All traffic with header `foo=bar` will hit `deployment/authors-sync-108ce`, other traffic will hit origin
-  `deployment/authors`
+- After synchronization finishes, local code is synced to the `deployment/authors-sync-108ce` clone in Kubernetes.
+- You can start the application in this clone Pod manually.
+- Traffic with header `foo=bar` reaches `deployment/authors-sync-108ce`; other traffic returns to the original `deployment/authors`.

@@ -16,9 +16,10 @@ When the `authors` service in the cluster receives traffic:
 - Traffic with `user: B` in the `HTTP header` will hit the sync service `authors''`.
 - Unmatched traffic in the `HTTP header` will hit the original `authors` service in the cluster.
 
-Header-based traffic splitting to the sync clones uses the same **server-side** mesh injection
-as `proxy` (the client only sends the intent over gRPC; the traffic manager injects the envoy
-sidecar).
+Header-based traffic splitting uses declarative original-to-clone sync routes through the
+[node-boundary traffic agent](12_node_agent.md), not server-side mesh injection. The original workload remains unchanged.
+For each node, derived configuration resolves matching traffic to the newest Ready clone PodIP; unmatched traffic returns
+to the original workload.
 
 File synchronization is implemented using `syncthing`:
 

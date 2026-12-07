@@ -8,6 +8,11 @@ If you want to start the development mode locally using Docker in Docker (DinD),
 write the `/tmp` directory, you need to manually add the parameter `-v /tmp:/tmp` (outer docker) and other thing is you
 need to special parameter `--network` (inner docker) for sharing network and pid
 
+`kubevpn run` starts the workload's processes locally, including in the Docker daemon managed by the DinD setup.
+Traffic attachment uses the [node-agent](../architecture/12_node_agent.md); the local Docker processes and containers are
+separate from the agent's node-local Envoy path. The source workload is never patched or restarted and is not given VPN or
+Envoy containers.
+
 Example:
 
 ```shell
@@ -39,12 +44,6 @@ Forwarded ports (TCP/UDP/xDS)
 Created TUN device "utun4"
 Added 2 pod/service CIDR routes
 Configured DNS
-Injecting inbound sidecar for deployment/authors
-Patching workload deployment/authors
-Checking rollout status for deployment/authors
-Waiting for deployment "authors" rollout to finish: 1 old replicas are pending termination...
-deployment "authors" successfully rolled out
-Rollout successfully for Deployment.apps/authors
 tar: removing leading '/' from member names
 /tmp/6460902982794789917:/var/run/secrets/kubernetes.io/serviceaccount
 tar: Removing leading `/' from member names
