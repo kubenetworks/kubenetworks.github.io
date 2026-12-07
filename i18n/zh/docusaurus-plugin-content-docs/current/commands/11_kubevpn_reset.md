@@ -4,9 +4,13 @@ sidebar_position: 11
 
 # KubeVPN reset
 
-重置工作负载为原来的规格
+删除所选工作负载的全部用户代理规则，不区分 OwnerID。
 
-重置操作将会移除所有由 kubevpn 注入的容器，vpn 和 envoy。并且恢复所有的服务网格规则。
+`kubevpn reset` 会从流量管理器的 ConfigMap 中删除匹配的 `Virtual` 条目，不会修改工作负载的 PodTemplate/PodSpec、Service 或容器。遗留 sidecar 注入状态会被拒绝，不会被恢复或迁移。
+
+:::warning
+删除所选 `Virtual` 会移除其整组共享规则，包括其他用户拥有的规则。如果只需要移除自己的附加规则，请改用 `kubevpn leave`。
+:::
 
 ## 示例
 

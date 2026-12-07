@@ -10,7 +10,7 @@ Docker 将远程容器运行在本地。
 
 ## 前置条件
 
-- Kubernetes 集群 (v1.20+)
+- Kubernetes 集群 (v1.24+)
 - 具有适当权限的 Kubeconfig
 - Docker（用于 `kubevpn run` 模式，可选）
 - 管理员/root 权限（用于创建 TUN 设备）
@@ -219,6 +219,20 @@ kubevpn leave deployment/productpage -n kubevpn-demo
 kubevpn disconnect --all
 ```
 
+删除演示资源前，可以选择移除 KubeVPN 管理器。如果 `kubevpn connect` 在演示命名空间中自动安装了管理器，请运行：
+```shell
+kubevpn uninstall -n kubevpn-demo
+```
+
+如果通过 Helm 在 `kubevpn` 命名空间安装了可选的集中式管理器和节点代理，请改为移除该安装：
+```shell
+kubevpn uninstall -n kubevpn
+```
+
+:::warning
+卸载任一管理器都会影响共享集群中共用该管理器命名空间的所有用户。只卸载确实要移除的安装，并且仅在确定该命名空间中没有其他人使用 KubeVPN 时执行。
+:::
+
 删除 bookinfo 应用程序：
 ```shell
 kubectl delete -f https://raw.githubusercontent.com/kubenetworks/kubevpn/master/samples/bookinfo.yaml -n kubevpn-demo
@@ -228,7 +242,3 @@ kubectl delete -f https://raw.githubusercontent.com/kubenetworks/kubevpn/master/
 ```shell
 kubectl delete namespace kubevpn-demo
 ```
-
-:::warning
-您也可以使用 `kubevpn uninstall -n kubevpn-demo` 删除流量管理器及相关资源，但这会影响共享集群中使用同一命名空间的所有用户。仅当您确定没有其他人在该命名空间中使用 KubeVPN 时才使用此命令。
-:::

@@ -27,8 +27,10 @@ For each query (e.g., `my-svc`):
 
 1. **Cache check**: a 10,000-entry LRU cache is keyed by `(name, qtype, qclass)` and stores the **full DNS response**,
    not just an FQDN mapping. Cached responses have their TTLs decremented by the time spent in cache. Positive answers
-   expire at the record's minimum TTL (capped at 30 min); `NXDOMAIN`/`NODATA` are negatively cached for the SOA minimum
-   (capped at 30 s); transient failures (`SERVFAIL`) are **not** cached.
+   expire at the record's minimum TTL (capped at 30 min). A `SERVFAIL` synthesized when no upstream responded has TTL 0
+   and is **not** cached. In contrast, an upstream response with an empty answer section—including an upstream
+   `SERVFAIL`—can be retained as the final negative response; it uses the SOA minimum capped at 30 s, or the default
+   30 s when no SOA exists.
 2. **Single-flight**: concurrent identical misses are coalesced so only one upstream lookup runs.
 3. **Search domain expansion**: if not cached, expand the name with all search domains:
    - `my-svc.` (bare name)
@@ -38,8 +40,11 @@ For each query (e.g., `my-svc`):
 4. **Fan-out resolution**: for each expanded name × each upstream DNS server, send queries concurrently. The first
    response containing answer records wins and cancels the other in-flight branches.
 5. **Response rewrite**: replace the expanded name with the original query name in the winning response.
-6. **Cache update**: cache the rewritten positive entry. If every branch finishes without a positive answer, return and
-   negatively cache an `NXDOMAIN`/`NODATA` response instead; empty negative responses never cancel other expansions.
+6. **Cache update**: cache the rewritten positive entry. Empty upstream responses do not cancel other expansions. If
+   every branch finishes without a positive answer, retain the last empty upstream response and return it through the
+   negative-entry path, preserving its response code (`NXDOMAIN`, `NODATA`, or `SERVFAIL`). Cache it for the SOA minimum
+   capped at 30 s, or for the default 30 s when no SOA exists. Only the synthesized no-upstream-response `SERVFAIL`
+   bypasses caching with TTL 0.
 
 ## Client-Side DNS Setup
 

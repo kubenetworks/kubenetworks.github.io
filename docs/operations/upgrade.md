@@ -27,10 +27,10 @@ If the install directory is not writable, it will request privilege escalation b
 
 KubeVPN uses a version negotiation protocol at connect time:
 
-- **Newer client + Older manager**: The client will automatically upgrade the traffic manager in the cluster
-- **Older client + Newer manager**: This is not recommended and may result in connection issues (see below for mixed-version compatibility)
+- **Newer client + Older manager**: A client with a newer MAJOR/MINOR version automatically upgrades the traffic manager in the cluster
+- **Older client + Newer manager**: A client with an older MAJOR/MINOR version fails the version-compatibility check before any manager upgrade or mutation. It does not downgrade the traffic manager
 
-Generally, it's best to keep the client and traffic manager versions aligned. The traffic manager deployment is managed by the connecting client, so when multiple clients use the same cluster, the last connecting client's version determines the traffic manager version.
+Keep client and traffic manager versions aligned, especially when multiple clients share a cluster. Only a compatible newer client triggers a manager upgrade; an incompatible older client cannot change it.
 
 ## Attachment Compatibility
 
@@ -81,7 +81,7 @@ If you encounter issues after upgrading:
 
 2. If the issue persists, download the previous version from [GitHub Releases](https://github.com/kubenetworks/kubevpn/releases) and install it manually.
 
-3. To roll back the traffic manager, connect with the desired older client version — it will automatically downgrade the traffic manager deployment.
+3. KubeVPN does not provide automatic traffic-manager downgrade or rollback. Do not connect an older client to attempt a rollback: an older MAJOR/MINOR client fails version compatibility without changing the manager. Restoring an earlier manager requires a deliberate, administrator-controlled restoration through the cluster's established deployment and backup process.
 
 ## Troubleshooting
 
