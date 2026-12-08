@@ -2,12 +2,13 @@
 sidebar_position: 6
 ---
 
-# Kubevpn sync
+# KubeVPN sync
 
-Sync local dir to cloned workloads which run in current namespace with same volume, env and network as target workloads
+Sync a local directory to a cloned workload in the current namespace, preserving the source workload's volume, environment, and network configuration.
 
-In this way, we startup another deployment in current namespace, but with different image version,
-it also supports service mesh proxy. Only traffic with special header will hit to sync resource.
+The source workload is never patched or restarted and is not given VPN or Envoy containers. Only the clone is modified: it receives the Syncthing helper and shared volume. Declarative original-to-clone routes use node-agent attachment, so matching traffic is routed from the original workload through the node-agent to the newest Ready clone PodIP, while unmatched traffic returns to the source.
+
+Each source workload has an independent sync session. `kubevpn unsync` accepts its source or clone identity and removes only that session. Route removal precedes clone deletion; if route removal fails, the clone is preserved for retry. Repeat `kubevpn unsync` to retry failed cleanup.
 
 # Examples
 

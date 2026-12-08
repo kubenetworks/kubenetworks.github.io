@@ -2,9 +2,11 @@
 sidebar_position: 20
 ---
 
-# kubevpn route
+# KubeVPN route
 
 路由表管理。管理当前连接的 TUN 设备上的路由。
+
+`connection list` 和 `route search` 是只读操作。与 `status` 和 `logs` 一样，它们仅报告持久化或观测到的状态，不会启动守护进程、重放连接或修复资源。
 
 # 子命令
 

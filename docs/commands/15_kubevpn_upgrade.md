@@ -2,11 +2,12 @@
 sidebar_position: 15
 ---
 
-# Kubevpn upgrade
+# KubeVPN upgrade
 
 Upgrade kubevpn client to the latest version, automatically download and install the latest kubevpn from GitHub.
-Disconnect from all k8s clusters, leave proxied resources, remove all sync resources, and then upgrade the local
-daemon gRPC server to the latest version.
+Before installation, upgrade asks both daemons to quit through their `Quit` RPCs. Quit attempts connection, proxy, and
+sync cleanup, but this cleanup is **best-effort**: failures are logged and do not block installation. After upgrading,
+check for remaining resources and manually leave proxy resources, unsync sync resources, and disconnect as necessary.
 
 ## Examples
 

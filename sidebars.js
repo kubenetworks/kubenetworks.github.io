@@ -41,6 +41,7 @@ const sidebars = {
         'functions/connection_management',
         'functions/route_management',
         'functions/image_management',
+        'functions/ai_agents',
       ],
     },
     {

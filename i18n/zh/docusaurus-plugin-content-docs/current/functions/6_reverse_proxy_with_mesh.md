@@ -4,18 +4,12 @@ sidebar_position: 6
 
 # 反向代理支持服务网格
 
-支持 HTTP, gRPC, Thrift 和 WebSocket 等, 携带了指定 header `"foo: bar"` 的流量，将会路由到本地
+支持 HTTP、gRPC、Thrift 和 WebSocket 等协议，携带指定请求头 `"foo: bar"` 的流量会路由到本地。
+
+附加使用节点边界 DaemonSet、node-agent 直连监听器和主机 DNAT，原工作负载保持不变。不带 `--headers` 时，所有已声明容器端口都会被拦截；带 `--headers` 时，只有匹配的流量进入本地，不匹配的流量返回原 Pod。请参阅[节点边界流量代理](../architecture/12_node_agent.md)。
 
 ```shell
-➜  ~ kubevpn proxy deployment/productpage --headers foo=bar
-Connected to cluster
-Injecting inbound sidecar for deployment/productpage
-Checking rollout status for deployment/productpage
-Waiting for deployment "productpage" rollout to finish: 1 old replicas are pending termination...
-Waiting for deployment "productpage" rollout to finish: 1 old replicas are pending termination...
-Rollout successfully for deployment/productpage
-Now you can access resources in the kubernetes cluster !
-➜  ~
+kubevpn proxy deployment/productpage --headers foo=bar
 ```
 
 不带 header 直接访问集群资源，可以看到返回的是集群中的服务内容。

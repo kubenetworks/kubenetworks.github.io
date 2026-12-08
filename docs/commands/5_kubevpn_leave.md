@@ -2,18 +2,17 @@
 sidebar_position: 5
 ---
 
-# Kubevpn leave
+# KubeVPN leave
 
-Leave proxy resource and restore it to origin
+Remove the caller's proxy attachment
 
-This command is used to leave proxy resources. After using the `kubevpn proxy xxx` command, you can use this command to
-leave proxy resources. You can only leave proxy resources that you set up yourself. And the last one to leave the proxy
-resource, it will also restore the workloads container. Otherwise, it will keep containers [vpn, envoy] until the
-last one to leave.
+This command removes only the current connection OwnerID's attachment and derived rules from the selected workloads.
+Other users' attachments and rules are preserved. Leave does not change or restart the original workload, including its
+PodTemplate or containers.
 
 # Examples
 
-## Leave proxy resource and restore it to origin
+## Remove the caller's proxy attachment
 
 ```shell
 kubevpn leave deployment/authors

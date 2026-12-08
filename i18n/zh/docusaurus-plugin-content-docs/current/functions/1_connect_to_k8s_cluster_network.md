@@ -20,16 +20,7 @@ Created ConfigMap "kubevpn-traffic-manager"
 Created Deployment "kubevpn-traffic-manager"
 
 Pod kubevpn-traffic-manager-66d969fd45-9zlbp is Pending
-Container   Reason            Message
-vpn         ContainerCreating
-xds         ContainerCreating
-dns         ContainerCreating
-
 Pod kubevpn-traffic-manager-66d969fd45-9zlbp is Running
-Container   Reason           Message
-vpn         ContainerRunning
-xds         ContainerRunning
-dns         ContainerRunning
 
 Forwarded ports (TCP/UDP/xDS)
 Allocated TUN IP 198.18.0.100
@@ -55,7 +46,7 @@ CURRENT   CONNECTION ID   CLUSTER                 KUBECONFIG                    
 NAME                                       READY   STATUS             RESTARTS   AGE     IP                NODE              NOMINATED NODE   READINESS GATES
 authors-dbb57d856-mbgqk                    3/3     Running            0          7d23h   172.29.2.132      192.168.0.5       <none>           <none>
 details-7d8b5f6bcf-hcl4t                   1/1     Running            0          61d     172.29.0.77       192.168.104.255   <none>           <none>
-kubevpn-traffic-manager-66d969fd45-9zlbp   3/3     Running            0          74s     172.29.2.136      192.168.0.5       <none>           <none>
+kubevpn-traffic-manager-66d969fd45-9zlbp   1/1     Running            0          74s     172.29.2.136      192.168.0.5       <none>           <none>
 productpage-788df7ff7f-jpkcs               1/1     Running            0          61d     172.29.2.134      192.168.0.5       <none>           <none>
 ratings-77b6cd4499-zvl6c                   1/1     Running            0          61d     172.29.0.86       192.168.104.255   <none>           <none>
 reviews-85c88894d9-vgkxd                   1/1     Running            0          24d     172.29.2.249      192.168.0.5       <none>           <none>

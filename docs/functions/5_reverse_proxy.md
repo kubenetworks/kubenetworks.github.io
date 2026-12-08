@@ -7,24 +7,11 @@ sidebar_position: 5
 use command `kubevpn proxy` to reverse inbound traffic of a workload to your local computer.
 
 :::note
-Proxying works at the **declared container ports** of the workload (the ports in its Pod
-spec, plus any `--portmap`). Envoy is injected server-side and, without `--headers`, matches
-every request on each declared port and forwards it to your machine over the tunnel. Traffic
-to **undeclared** ports has no listener and falls through to the real application in the
-cluster — it is not the old "capture every port" VPN sidecar. To cover extra ports, declare
-them with `--portmap`.
+Attachment uses the node-boundary DaemonSet and leaves the original workload unchanged. Node-agent direct listeners and host DNAT intercept the workload's **declared container ports** (the ports in its Pod spec, plus any `--portmap`). Without `--headers`, all traffic on those ports is forwarded to your machine. With `--headers`, only matching traffic goes local; unmatched traffic returns to the original pod. Traffic to undeclared ports is not intercepted. To cover extra ports, declare them with `--portmap`. See [Node-boundary traffic agent](../architecture/12_node_agent.md).
 :::
 
 ```shell
-➜  ~ kubevpn proxy deployment/productpage
-Connected to cluster
-Injecting inbound sidecar for deployment/productpage
-Checking rollout status for deployment/productpage
-Waiting for deployment "productpage" rollout to finish: 1 old replicas are pending termination...
-Waiting for deployment "productpage" rollout to finish: 1 old replicas are pending termination...
-Rollout successfully for deployment/productpage
-Now you can access resources in the kubernetes cluster !
-➜  ~
+kubevpn proxy deployment/productpage
 ```
 
 For local testing, save the following code as `hello.go`

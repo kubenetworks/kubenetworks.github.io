@@ -2,7 +2,7 @@
 sidebar_position: 10
 ---
 
-# Kubevpn alias
+# KubeVPN alias
 
 Configure command aliases for easier execution, similar to SSH alias configuration.
 
@@ -10,6 +10,9 @@ This command reads the `~/.kubevpn/config.yaml` file as the configuration source
 path using the `-f` flag. It also supports remote config file via `--remote` flag. The configuration supports
 dependencies; for example, if one cluster's API server needs to be accessed through another cluster, you can use the
 `Needs` syntax. This allows actions to be performed on the required cluster first before targeting the destination cluster.
+
+When `--kubevpnconfig` is empty, configuration is resolved through flag/environment/default-path lookup in this order:
+the command-line flag, the `KUBEVPNCONFIG` environment variable, and `~/.kubevpn/config.yaml`.
 
 # Examples
 
@@ -58,7 +61,10 @@ kubevpn alias dev
 kubevpn alias jumper
 ```
 
-## Support special flags '--kubeconfig-json', it will save kubeconfig into ~/.kubevpn/temp/[ALIAS_NAME]
+## Use alias-scoped `--kubeconfig-json`
+
+`--kubeconfig-json` is parsed only inside alias YAML; it is not a global CLI option. For this alias, KubeVPN writes the
+inline kubeconfig to a reference-managed temporary file at `~/.kubevpn/temp/[ALIAS_NAME]`.
 
 ```shell
 kubevpn alias all-in-one
@@ -67,7 +73,7 @@ kubevpn alias all-in-one
 # Options
 
 ```text
--f, --kubevpnconfig='~/.kubevpn/config.yaml':
+-f, --kubevpnconfig='':
 Path to the kubevpnconfig file to use for CLI requests.
 
 -r, --remote='':

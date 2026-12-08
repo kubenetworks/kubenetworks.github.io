@@ -2,9 +2,11 @@
 sidebar_position: 20
 ---
 
-# Kubevpn route
+# KubeVPN route
 
 Route table management. Manage routes on the current connection's tun device.
+
+`connection list` and `route search` are read-only. Like `status` and `logs`, they report persisted or observed state without starting daemons, replaying connections, or repairing resources.
 
 # Subcommands
 

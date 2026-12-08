@@ -43,6 +43,10 @@ jobs:
 
       - name: Build website
         run: npm run build
+
+      - name: Verify generated site
+        run: node scripts/verify-build.js
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

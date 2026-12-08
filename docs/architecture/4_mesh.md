@@ -14,28 +14,36 @@ When the `authors` service in the cluster receives traffic:
 
 - Traffic with `user: A` in the `HTTP header` will hit `User A`'s local computer.
 - Traffic with `user: B` in the `HTTP header` will hit `User B`'s local computer.
-- Unmatched traffic in the `HTTP header` will hit the original `authors` service in the cluster.
+- Traffic with unmatched headers returns to the original `authors` workload in the cluster.
 
-The principle is to use `envoy` as the data plane and implement a control plane (xDS) for `envoy`.
+Envoy is the data plane and the traffic manager provides its xDS control plane. Both users share the same
+[node-boundary traffic agent](12_node_agent.md) on each affected node; the source workload is not modified or rolled.
 
-Injection runs **server-side**: the client sends the proxy intent to the traffic manager over
-gRPC and the manager injects the sidecars with its own ServiceAccount (there is no client-side
-injection path). The routing target for each user lives in the Envoy xDS config, so a client
-IP change is applied via an xDS push (TCP + UDP) with **no Pod restart**. "VPN-only" proxy
-(`kubevpn proxy` without `--headers`) is the same mesh path with empty headers — it matches all
-requests on each declared port; there is no separate VPN-only injector.
+## Multi-user OwnerID and header rules
 
-## Default mode ( need ```Privileged: true``` and cap ```NET_ADMIN``` )
+Each desired rule carries the caller's OwnerID, header matcher, TUN endpoints, and port mappings:
 
-The key is how to implement the function bellow.
+- Rules from different OwnerIDs with different headers coexist on the shared workload and node-agent.
+- Re-proxying with the same OwnerID updates that owner's rule instead of duplicating it.
+- A different OwnerID attaching with identical headers takes over that header match.
+- Header-specific matches are ordered before an empty-header catch-all, so one user's full proxy does not shadow another
+  user's header rule.
+- Leaving removes only the caller's rule and derived routing state; other users remain attached.
 
-> When the `authors` service in the cluster receives traffic
+A client TUN-IP change is applied through an xDS update (TCP + UDP) with no source workload restart. A proxy without
+`--headers` uses the same path with an empty-header catch-all over every declared port.
 
-default mode use `iptables` `DNAT` traffic to a **fixed** envoy inbound port `:15006` (not to
-any client IP), so works on `Pod` level, best experience. Envoy then routes by header (or the
-empty-header catch-all) to the matching user's TUN IP.
+## Node-agent interception (privileged)
 
-example:
+The traffic manager publishes the desired attachment and derived per-node configuration. The node-agent then reconciles
+marked host-network-namespace `PREROUTING` DNAT rules before `KUBE-SERVICES`, sending each original pod IP/container
+port (or explicit Service ClusterIP/ServicePort) to a direct Envoy listener.
+
+Envoy routes matching headers—or the empty-header catch-all—to the corresponding user's TUN IP. Unmatched traffic goes
+to the explicit original endpoint, preserving normal workload or Service behavior.
+
+This interception requires the privileged node-agent DaemonSet with host PID and host network-namespace access; it does
+not create per-workload proxies or change workload controllers.
 
 ```shell
 kubevpn proxy deployment/authors --headers user=A

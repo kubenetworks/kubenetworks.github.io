@@ -2,11 +2,13 @@
 sidebar_position: 19
 ---
 
-# kubevpn connection
+# KubeVPN connection
 
 连接管理命令。别名：`conn`。
 
 当同时连接到多个 Kubernetes 集群时，使用这些子命令列出和切换活跃连接。
+
+`connection list` 和 `route search` 是只读操作。与 `status` 和 `logs` 一样，它们仅报告持久化或观测到的状态，不会启动守护进程、重放连接或修复资源。
 
 # 子命令
 

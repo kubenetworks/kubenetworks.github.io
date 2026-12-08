@@ -4,9 +4,12 @@ sidebar_position: 7
 
 # Run mode in Docker
 
-Run the Kubernetes pod in the local Docker container 🐳, and cooperate with the service mesh to intercept traffic —
-either requests carrying the specified header (`--headers`), or, without headers, all traffic on the workload's
-declared container ports — to the local Docker container.
+Run the Kubernetes pod's containers in local Docker 🐳. KubeVPN uses [node-agent attachment](../architecture/12_node_agent.md)
+to route either requests carrying the specified header (`--headers`), or, without headers, all traffic on the workload's
+declared container ports, to the local Docker container.
+
+The local Docker processes and containers are separate from the agent's node-local Envoy path. The source workload is
+never patched or restarted, and attachment does not add VPN or Envoy containers to it.
 
 :::note
 Without `--headers`, interception covers the workload's **declared container ports** only.
@@ -24,13 +27,6 @@ Forwarded ports (TCP/UDP/xDS)
 Created TUN device "utun4"
 Added 2 pod/service CIDR routes
 Configured DNS
-Injecting inbound sidecar for deployment/authors
-Patching workload deployment/authors
-Checking rollout status for deployment/authors
-Waiting for deployment "authors" rollout to finish: 0 out of 1 new replicas have been updated...
-Waiting for deployment "authors" rollout to finish: 1 old replicas are pending termination...
-deployment "authors" successfully rolled out
-Rollout successfully for Deployment.apps/authors 
 tar: removing leading '/' from member names
 /var/folders/30/cmv9c_5j3mq_kthx63sb1t5c0000gn/T/4563987760170736212:/var/run/secrets/kubernetes.io/serviceaccount
 tar: Removing leading `/' from member names
@@ -113,6 +109,8 @@ If you just want to start up a docker image, you can use simple way like this:
 ```shell
 kubevpn run deployment/authors --no-proxy -it --rm
 ```
+
+`--no-proxy` disables traffic attachment while still starting the local Docker workload and cluster network access.
 
 Example：
 

@@ -2,11 +2,15 @@
 sidebar_position: 11
 ---
 
-# Kubevpn reset
+# KubeVPN reset
 
-Reset workloads to origin specification proxied by kubevpn
+Remove all users' proxy rules for the selected workloads, regardless of OwnerID.
 
-Reset will remove injected container envoy and vpn, and restore service mesh rules.
+`kubevpn reset` deletes the matching `Virtual` entries from the traffic manager's ConfigMap. It does not modify workload PodTemplates/PodSpecs, Services, or containers. Legacy sidecar-injected workload state is rejected rather than restored or migrated.
+
+:::warning
+Removing a selected `Virtual` removes its entire shared rule set, including rules owned by other users. Use `kubevpn leave` instead when you only want to remove your own attachment.
+:::
 
 # Examples
 

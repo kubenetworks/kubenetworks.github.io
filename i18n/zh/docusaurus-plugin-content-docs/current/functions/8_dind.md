@@ -8,6 +8,8 @@ sidebar_position: 8
 目录，您需要手动添加参数 `-v /tmp:/tmp`, 还有一点需要注意, 如果使用 DinD 模式，为了共享容器网络和 pid,
 还需要指定参数 `--network`
 
+`kubevpn run` 在本地 Docker 容器（包括由 DinD 环境管理的容器）中启动工作负载进程。流量附加使用[节点代理](../architecture/12_node_agent.md)；本地 Docker 进程和容器与代理所在节点上的本地 Envoy 路径相互独立。源工作负载不会被修补或重启，也不会被添加 VPN 或 Envoy 容器。
+
 例如，使用如下命令:
 
 ```shell
@@ -39,12 +41,6 @@ Forwarded ports (TCP/UDP/xDS)
 Created TUN device "utun4"
 Added 2 pod/service CIDR routes
 Configured DNS
-Injecting inbound sidecar for deployment/authors
-Patching workload deployment/authors
-Checking rollout status for deployment/authors
-Waiting for deployment "authors" rollout to finish: 1 old replicas are pending termination...
-deployment "authors" successfully rolled out
-Rollout successfully for Deployment.apps/authors
 tar: removing leading '/' from member names
 /tmp/6460902982794789917:/var/run/secrets/kubernetes.io/serviceaccount
 tar: Removing leading `/' from member names

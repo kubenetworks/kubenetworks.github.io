@@ -4,36 +4,43 @@ sidebar_position: 4
 
 # 使用服务网格进行代理
 
-如下图所示，`用户 A` 和 `用户 B`，分别使用了 `kubevpn proxy`
-命令代理了同一个服务 `authors`:
+如下图所示，`用户 A` 和 `用户 B` 分别使用 `kubevpn proxy` 命令代理同一个服务 `authors`：
 
-- 用户 A: `kubevpn proxy deployment/authors --headers user=A`
-- 用户 B: `kubevpn proxy deployment/authors --headers user=B`
+- 用户 A：`kubevpn proxy deployment/authors --headers user=A`
+- 用户 B：`kubevpn proxy deployment/authors --headers user=B`
 
-当集群中的 `authors` 服务收到流量时:
+当集群中的 `authors` 服务收到流量时：
 
-- `HTTP header` 中带有 `user: A` 的流量会击中 `用户 A` 的本地电脑
-- `HTTP header` 中带有 `user: B` 的流量会击中 `用户 B` 的本地电脑
-- `HTTP header` 中不匹配的流量会击中集群中原始的 `authors` 服务
+- `HTTP header` 中带有 `user: A` 的流量会转到`用户 A` 的本地电脑。
+- `HTTP header` 中带有 `user: B` 的流量会转到`用户 B` 的本地电脑。
+- header 不匹配的流量返回集群中原始的 `authors` 工作负载。
 
-原理是使用了 `envoy` 做了数据面，然后实现了一个 `envoy` 的控制面（xDS）。
+Envoy 是数据面，流量管理器为其提供 xDS 控制面。两个用户在每个相关节点上共享同一个
+[节点边界流量代理](12_node_agent.md)；源工作负载不会被修改或滚动更新。
 
-注入在**服务端**执行：客户端通过 gRPC 把代理意图下发给流量管理器，由其用自己的 ServiceAccount 注入
-sidecar（没有客户端注入路径）。每个用户的路由目标存放在 Envoy xDS 配置里，因此客户端 IP 变化会经 xDS
-推送生效（TCP + UDP），**无需重启 Pod**。"VPN-only" 代理（`kubevpn proxy` 不带 `--headers`）就是这条
-mesh 路径的空 header 形式，匹配每个已声明端口上的所有请求；没有独立的 VPN-only injector。
+## 多用户 OwnerID 与 header 规则
 
-## 默认模式(需要特性 ```Privileged: true``` 和 ```NET_ADMIN```)
+每条期望规则都携带调用方的 OwnerID、header 匹配器、TUN 端点和端口映射：
 
-关键是如何实现如下功能
+- 不同 OwnerID、不同 header 的规则在同一共享工作负载和节点代理上共存。
+- 使用同一 OwnerID 重新代理会更新该所有者的规则，而不是重复添加。
+- 另一个 OwnerID 使用完全相同的 header 附加时，会接管该 header 匹配。
+- 带 header 的精确匹配排在空 header 全匹配之前，避免一个用户的全量代理遮蔽另一个用户的 header 规则。
+- leave 只删除调用方的规则与派生路由状态，其他用户保持附加。
 
-> 当集群中的 `authors` 服务收到流量时
+客户端 TUN IP 变化通过 xDS 更新生效（TCP + UDP），无需重启源工作负载。不带 `--headers` 的代理使用同一路径，
+以空 header 全匹配规则覆盖每个已声明端口。
 
-默认模式使用 `iptables` `DNAT` 将流量转发到**固定的** Envoy 入站端口 `:15006`（不指向任何客户端 IP），
-所以工作在 `Pod` 级别，无论 `Pod` 是否会通过注册中心访问、通过 `service` 访问还是直接访问，都可以拦截流量，
-因此体验是最好的。随后 Envoy 按 header（或空 header 的全匹配）路由到对应用户的 TUN IP。
+## 节点代理拦截（需要特权）
 
-例如:
+流量管理器发布期望附加状态和按节点派生的配置。节点代理随后在 `KUBE-SERVICES` 之前收敛带标记的主机网络命名空间
+`PREROUTING` DNAT 规则，把每个原始 Pod IP/容器端口（或显式 Service ClusterIP/ServicePort）发送到直接 Envoy 监听器。
+
+Envoy 将匹配 header 的流量（或空 header 全匹配流量）路由到对应用户的 TUN IP。不匹配的流量转到显式原始端点，
+保持正常工作负载或 Service 行为。
+
+这种拦截要求节点代理 DaemonSet 具有特权、主机 PID 和主机网络命名空间访问能力；它不会创建每工作负载代理，
+也不会修改工作负载控制器。
 
 ```shell
 kubevpn proxy deployment/authors --headers user=A

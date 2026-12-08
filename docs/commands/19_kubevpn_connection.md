@@ -2,12 +2,14 @@
 sidebar_position: 19
 ---
 
-# Kubevpn connection
+# KubeVPN connection
 
 Connection management commands. Alias: `conn`.
 
 When you connect to multiple Kubernetes clusters simultaneously, use these subcommands to list and switch between
 active connections.
+
+`connection list` and `route search` are read-only. Like `status` and `logs`, they report persisted or observed state without starting daemons, replaying connections, or repairing resources.
 
 # Subcommands
 

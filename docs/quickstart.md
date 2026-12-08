@@ -11,10 +11,11 @@ totally.
 
 ## Prerequisites
 
-- Kubernetes cluster (v1.20+)
+- Kubernetes cluster (v1.24+)
 - Kubeconfig with appropriate permissions
 - Docker (for `kubevpn run` mode, optional)
 - Administrator/root privileges (for TUN device creation)
+- The manager namespace must permit the privileged node-agent DaemonSet for proxy/run/sync attachment
 
 Before starting, please review the [Security](./operations/security.md) documentation.
 
@@ -189,6 +190,22 @@ Or open it in your browser:
 http://productpage:9080
 ```
 
+## Intercept Traffic with a Header
+
+Proxy the demo workload and route only requests carrying `user: dev` to your local process:
+
+```shell
+kubevpn proxy deployment/productpage -n kubevpn-demo --headers user=dev
+```
+
+KubeVPN uses the node-boundary agent and does not modify or restart the `productpage` Deployment. Start your local process on the workload's declared port, then send a matching request:
+
+```shell
+curl -H 'user: dev' http://productpage:9080
+```
+
+See [Node-boundary traffic agent](./architecture/12_node_agent.md) for the architecture and privilege requirements.
+
 ## Cleanup
 
 When you're done, clean up:
@@ -203,6 +220,20 @@ Disconnect from the cluster:
 kubevpn disconnect --all
 ```
 
+Before deleting the demo resources, optionally remove the KubeVPN manager installation. If `kubevpn connect` auto-installed a manager in the demo namespace, run:
+```shell
+kubevpn uninstall -n kubevpn-demo
+```
+
+If you installed the optional central manager and node-agent with Helm in the `kubevpn` namespace, remove that installation and its Helm release metadata instead:
+```shell
+helm uninstall kubevpn --namespace kubevpn
+```
+
+:::warning
+Uninstalling either manager affects all users sharing that manager namespace in a shared cluster. Only uninstall the installation you intend to remove, and only when you are certain no one else is using KubeVPN in that namespace.
+:::
+
 Delete the bookinfo application:
 ```shell
 kubectl delete -f https://raw.githubusercontent.com/kubenetworks/kubevpn/master/samples/bookinfo.yaml -n kubevpn-demo
@@ -212,7 +243,3 @@ Delete the demo namespace:
 ```shell
 kubectl delete namespace kubevpn-demo
 ```
-
-:::warning
-You can also use `kubevpn uninstall -n kubevpn-demo` to remove the traffic manager and related resources, but this affects all users sharing the same namespace in a shared cluster. Only use this when you are certain no one else is using KubeVPN in that namespace.
-:::

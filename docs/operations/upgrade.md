@@ -4,7 +4,7 @@ sidebar_position: 2
 
 # Upgrade
 
-This document covers upgrading KubeVPN, including client upgrades, traffic manager upgrades, and mixed-version rollout considerations.
+This document covers upgrading KubeVPN, including client upgrades, traffic manager upgrades, and mixed-version compatibility considerations.
 
 ## Client Upgrade
 
@@ -27,12 +27,18 @@ If the install directory is not writable, it will request privilege escalation b
 
 KubeVPN uses a version negotiation protocol at connect time:
 
-- **Newer client + Older manager**: The client will automatically upgrade the traffic manager in the cluster
-- **Older client + Newer manager**: This is not recommended and may result in connection issues (see below for mixed-version rollout)
+- **Newer client + Older manager**: A client with a newer MAJOR/MINOR version automatically upgrades the traffic manager in the cluster
+- **Older client + Existing ready newer manager**: When `Ensure` reuses the ready manager, `UpgradeDeploy` rejects the older MAJOR/MINOR client and does not itself downgrade that manager
 
-Generally, it's best to keep the client and traffic manager versions aligned. The traffic manager deployment is managed by the connecting client, so when multiple clients use the same cluster, the last connecting client's version determines the traffic manager version.
+`CreateOutboundPod`/`Ensure` runs before `UpgradeDeploy`. If an existing newer manager is not ready and `Ensure` recreates it, the recreated manager uses the connecting client's image, which can therefore be older. A version-compatibility rejection when reusing a ready manager does not make every connection attempt mutation-free.
 
-## Obfuscation Mixed-Version Rollout
+Keep client and traffic manager versions aligned, especially when multiple clients share a cluster.
+
+## Attachment Compatibility
+
+Upgrading or recovering KubeVPN does not patch, restart, roll out, or migrate source workloads. Current attachment uses the node-boundary agent. Legacy sidecar-injected workloads are rejected rather than migrated; see the [node-agent limitations](../architecture/12_node_agent.md#security-and-limitations).
+
+## Obfuscation Mixed-Version Compatibility
 
 When upgrading from a version without obfuscation to a version with obfuscation (enabled by default in newer versions), special care is needed:
 
@@ -40,7 +46,7 @@ When upgrading from a version without obfuscation to a version with obfuscation 
 An old client (without obfuscation code) connecting to a new manager sends plaintext frames that the new manager tries to XOR-decode — the connection becomes garbled and the watchdog reconnect-loops.
 :::
 
-### Mitigation During Rollout
+### Mitigation During Transition
 
 Temporarily disable obfuscation in the traffic-manager Secret while old clients are still in use:
 
@@ -77,7 +83,7 @@ If you encounter issues after upgrading:
 
 2. If the issue persists, download the previous version from [GitHub Releases](https://github.com/kubenetworks/kubevpn/releases) and install it manually.
 
-3. To roll back the traffic manager, connect with the desired older client version — it will automatically downgrade the traffic manager deployment.
+3. KubeVPN does not provide automatic traffic-manager downgrade or rollback. Do not connect an older client as a rollback procedure: before `UpgradeDeploy` performs its compatibility check, `Ensure` can recreate an unready manager with the older client's image. Restoring an earlier manager requires a deliberate, administrator-controlled restoration through the cluster's established deployment and backup process.
 
 ## Troubleshooting
 

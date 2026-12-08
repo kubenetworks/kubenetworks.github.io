@@ -4,7 +4,9 @@ sidebar_position: 7
 
 # 本地进入运行模式
 
-将 Kubernetes pod 运行在本地的 Docker 容器中🐳，同时配合 service mesh 拦截流量到本地——可以是带有指定 header（`--headers`）的请求，或在不带 header 时拦截工作负载**已声明容器端口**上的所有流量。这个运行模式依赖于本地 Docker。
+将 Kubernetes Pod 的容器运行在本地的 Docker 中🐳。KubeVPN 通过[节点代理附加](../architecture/12_node_agent.md)，将带有指定 header（`--headers`）的请求，或在不带 header 时工作负载**已声明容器端口**上的所有流量，路由到本地 Docker 容器。这个运行模式依赖于本地 Docker。
+
+本地 Docker 进程和容器与代理所在节点上的本地 Envoy 路径相互独立。源工作负载不会被修补或重启，附加操作也不会向其中添加 VPN 或 Envoy 容器。
 
 :::note
 不带 `--headers` 时，拦截只覆盖工作负载的**已声明容器端口**。发往未声明端口的流量会回落到集群中的
@@ -20,13 +22,6 @@ Forwarded ports (TCP/UDP/xDS)
 Created TUN device "utun4"
 Added 2 pod/service CIDR routes
 Configured DNS
-Injecting inbound sidecar for deployment/authors
-Patching workload deployment/authors
-Checking rollout status for deployment/authors
-Waiting for deployment "authors" rollout to finish: 0 out of 1 new replicas have been updated...
-Waiting for deployment "authors" rollout to finish: 1 old replicas are pending termination...
-deployment "authors" successfully rolled out
-Rollout successfully for Deployment.apps/authors 
 tar: removing leading '/' from member names
 /var/folders/30/cmv9c_5j3mq_kthx63sb1t5c0000gn/T/4563987760170736212:/var/run/secrets/kubernetes.io/serviceaccount
 tar: Removing leading `/' from member names
@@ -107,6 +102,8 @@ docker logs $(docker ps --format '{{.Names}}' | grep nginx_default_kubevpn)
 ```shell
 kubevpn run deployment/authors --no-proxy -it --rm
 ```
+
+`--no-proxy` 会禁用流量附加，但仍会启动本地 Docker 工作负载和集群网络访问。
 
 例如：
 

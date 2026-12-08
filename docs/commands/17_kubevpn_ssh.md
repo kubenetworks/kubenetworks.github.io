@@ -2,7 +2,7 @@
 sidebar_position: 17
 ---
 
-# Kubevpn ssh
+# KubeVPN ssh
 
 SSH to a jump server and connect to its network.
 

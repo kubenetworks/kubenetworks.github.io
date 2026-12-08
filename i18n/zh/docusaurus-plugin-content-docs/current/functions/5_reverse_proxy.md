@@ -7,22 +7,11 @@ sidebar_position: 5
 使用命令 `kubevpn proxy` 将某个工作负载的入站流量反向代理到本地电脑。
 
 :::note
-代理作用于工作负载的**已声明容器端口**（Pod spec 中声明的端口，以及 `--portmap` 追加的端口）。
-Envoy 在服务端注入，不带 `--headers` 时会匹配每个已声明端口上的所有请求并经隧道转发到本地。
-发往**未声明端口**的流量没有监听器，会回落到集群中的真实应用——这不再是旧版"捕获所有端口"的
-VPN sidecar。若需覆盖额外端口，请用 `--portmap` 声明。
+附加使用节点边界 DaemonSet，原工作负载保持不变。node-agent 直连监听器和主机 DNAT 拦截工作负载的**已声明容器端口**（Pod spec 中声明的端口，以及 `--portmap` 追加的端口）。不带 `--headers` 时，这些端口上的所有流量都会转发到本地；带 `--headers` 时，只有匹配的流量进入本地，不匹配的流量返回原 Pod。未声明端口上的流量不会被拦截。若需覆盖额外端口，请用 `--portmap` 声明。请参阅[节点边界流量代理](../architecture/12_node_agent.md)。
 :::
 
 ```shell
-➜  ~ kubevpn proxy deployment/productpage
-Connected to cluster
-Injecting inbound sidecar for deployment/productpage
-Checking rollout status for deployment/productpage
-Waiting for deployment "productpage" rollout to finish: 1 old replicas are pending termination...
-Waiting for deployment "productpage" rollout to finish: 1 old replicas are pending termination...
-Rollout successfully for deployment/productpage
-Now you can access resources in the kubernetes cluster !
-➜  ~
+kubevpn proxy deployment/productpage
 ```
 
 此时在本地编写一个测试服务，将以下代码保存为 `hello.go`

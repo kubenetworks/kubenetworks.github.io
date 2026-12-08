@@ -16,8 +16,7 @@ sidebar_position: 7
 - `HTTP header` 中带有 `user: B` 的流量会击中同步的服务 `authors''`
 - `HTTP header` 中不匹配的流量会击中集群中原始的 `authors` 服务
 
-按 header 分流到 sync 副本使用与 `proxy` 相同的**服务端** mesh 注入（客户端只通过 gRPC 下发意图，由流量管理器
-注入 envoy sidecar）。
+按 header 分流使用经由[节点边界流量代理](12_node_agent.md)的声明式“源工作负载到克隆”同步路由，而非服务端 mesh 注入。原工作负载保持不变。每个节点的派生配置将匹配流量解析到最新就绪的克隆 PodIP；不匹配的流量返回原工作负载。
 
 使用 `syncthing` 实现了文件同步：
 

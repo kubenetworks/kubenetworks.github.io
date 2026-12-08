@@ -2,7 +2,7 @@
 sidebar_position: 2
 ---
 
-# kubevpn connect
+# KubeVPN connect
 
 连接到 Kubernetes 集群网络
 
